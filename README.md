@@ -1,112 +1,104 @@
-# Data Science Project Boilerplate
+# Clasificador de Viviendas con K-Means 🏠🤖
 
-This boilerplate is designed to kickstart data science projects by providing a basic setup for database connections, data processing, and machine learning model development. It includes a structured folder organization for your datasets and a set of pre-defined Python packages necessary for most data science tasks.
+## Descripción del proyecto
 
-## Structure
+Proyecto de Machine Learning desarrollado como parte de la formación de **4Geeks Academy**.
 
-The project is organized as follows:
+El objetivo es agrupar viviendas de California mediante el algoritmo no supervisado **K-Means** y posteriormente entrenar un clasificador supervisado **Random Forest** que aprenda a reproducir los grupos generados.
 
-- **`src/app.py`** → Main Python script where your project will run.
-- **`src/explore.ipynb`** → Notebook for exploration and testing. Once exploration is complete, migrate the clean code to `app.py`.
-- **`src/utils.py`** → Auxiliary functions, such as database connection.
-- **`requirements.txt`** → List of required Python packages.
-- **`models/`** → Will contain your SQLAlchemy model classes.
-- **`data/`** → Stores datasets at different stages:
-  - **`data/raw/`** → Raw data.
-  - **`data/interim/`** → Temporarily transformed data.
-  - **`data/processed/`** → Data ready for analysis.
+## Dataset
 
+Se utiliza el dataset California Housing, descargado desde el repositorio público *Hands-On Machine Learning*.
 
-## ⚡ Initial Setup in Codespaces (Recommended)
+El conjunto contiene **20.640 registros**. Para el análisis se seleccionaron tres características:
 
-No manual setup is required, as **Codespaces is automatically configured** with the predefined files created by the academy for you. Just follow these steps:
+- `Latitude`: latitud de la vivienda.
+- `Longitude`: longitud de la vivienda.
+- `MedInc`: ingreso medio de la zona.
 
-1. **Wait for the environment to configure automatically**.
-   - All necessary packages and the database will install themselves.
-   - The automatically created `username` and `db_name` are in the **`.env`** file at the root of the project.
-2. **Once Codespaces is ready, you can start working immediately**.
+Los datos se dividieron en:
 
+- **Entrenamiento:** 16.512 registros (80 %).
+- **Prueba:** 4.128 registros (20 %).
 
-## 💻 Local Setup (Only if you can't use Codespaces)
+## Modelo K-Means
 
-**Prerequisites**
+Se entrenó un modelo `KMeans` con **6 grupos**, utilizando únicamente los datos de entrenamiento.
 
-Make sure you have Python 3.11+ installed on your machine. You will also need pip to install the Python packages.
+Distribución de los grupos:
 
-**Installation**
+| Grupo | Viviendas |
+|---|---:|
+| 0 | 1.348 |
+| 1 | 342 |
+| 2 | 5.628 |
+| 3 | 3.024 |
+| 4 | 3.919 |
+| 5 | 2.251 |
 
-Clone the project repository to your local machine.
+El modelo identificó patrones basados en la ubicación geográfica y los ingresos medios. Los grupos no representan necesariamente regiones geográficas independientes, ya que las tres características intervienen en la agrupación.
 
-Navigate to the project directory and install the required Python packages:
+## Visualizaciones
+
+Se generaron dos gráficos:
+
+**Agrupación de entrenamiento**
+
+![Grupos K-Means](data/kmeans_entrenamiento.png)
+
+**Entrenamiento y prueba**
+
+![Entrenamiento y prueba](data/kmeans_entrenamiento_prueba.png)
+
+En el segundo gráfico, los puntos representan las viviendas de entrenamiento y las cruces identifican las viviendas de prueba.
+
+## Clasificador supervisado: Random Forest
+
+Se entrenó un modelo `RandomForestClassifier` utilizando los grupos generados por K-Means como etiquetas.
+
+### Resultados
+
+| Métrica | Resultado |
+|---|---:|
+| Exactitud (accuracy) | **99,54 %** |
+| F1-score por grupo | 0,98 a 1,00 |
+| Viviendas de prueba | 4.128 |
+
+El clasificador reproduce las etiquetas de K-Means con una exactitud del **99,54 %** en el conjunto de prueba.
+
+**Interpretación:** esta exactitud mide la coincidencia entre Random Forest y las agrupaciones de K-Means. No representa una medición de precisión en la predicción de precios ni demuestra que los grupos sean categorías reales de viviendas.
+
+## Archivos principales
+
+- `src/kmeans_viviendas.py`: carga de datos, entrenamiento, visualización y evaluación.
+- `data/housing.csv`: dataset utilizado.
+- `data/kmeans_entrenamiento.png`: gráfico de los seis grupos.
+- `data/kmeans_entrenamiento_prueba.png`: gráfico comparativo.
+- `models/kmeans_viviendas.pkl`: modelo K-Means entrenado.
+- `models/random_forest_viviendas.pkl`: clasificador Random Forest entrenado.
+
+## Tecnologías utilizadas
+
+Python, Pandas, NumPy, Scikit-learn, Matplotlib y Joblib.
+
+## Ejecución
+
+Instalar las dependencias:
 
 ```bash
-pip install -r requirements.txt
+pip install pandas numpy scikit-learn matplotlib joblib
 ```
 
-**Create a database (if necessary)**
-
-Create a new database within the Postgres engine by customizing and executing the following command:
+Ejecutar el proyecto desde la raíz del repositorio:
 
 ```bash
-$ psql -U postgres -c "DO \$\$ BEGIN 
-    CREATE USER my_user WITH PASSWORD 'my_password'; 
-    CREATE DATABASE my_database OWNER my_user; 
-END \$\$;"
-```
-Connect to the Postgres engine to use your database, manipulate tables, and data:
-
-```bash
-$ psql -U my_user -d my_database
+python src/kmeans_viviendas.py
 ```
 
-Once inside PSQL, you can create tables, run queries, insert, update, or delete data, and much more!
+El programa muestra los resultados, genera las visualizaciones y guarda los modelos entrenados en `models/`.
 
-**Environment Variables**
+## Conclusión
 
-Create a .env file in the root directory of the project to store your environment variables, such as your database connection string:
+Se completó un flujo de aprendizaje automático que combina **clustering no supervisado** y **clasificación supervisada**.
 
-```makefile
-DATABASE_URL="postgresql://<USER>:<PASSWORD>@<HOST>:<PORT>/<DB_NAME>"
-
-#example
-DATABASE_URL="postgresql://my_user:my_password@localhost:5432/my_database"
-```
-
-## Running the Application
-
-To run the application, execute the app.py script from the root directory of the project:
-
-```bash
-python src/app.py
-```
-
-## Adding Models
-
-To add SQLAlchemy model classes, create new Python script files within the models/ directory. These classes should be defined according to your database schema.
-
-Example model definition (`models/example_model.py`):
-
-```py
-from sqlalchemy.orm import declarative_base
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
-
-Base = declarative_base()
-
-class ExampleModel(Base):
-    __tablename__ = 'example_table'
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(unique=True)
-```
-
-## Working with Data
-
-You can place your raw datasets in the data/raw directory, intermediate datasets in data/interim, and processed datasets ready for analysis in data/processed.
-
-To process data, you can modify the app.py script to include your data processing steps, using pandas for data manipulation and analysis.
-
-## Contributors
-
-This template was built as part of the [Data Science and Machine Learning Bootcamp](https://4geeksacademy.com/us/coding-bootcamps/datascience-machine-learning) by 4Geeks Academy by [Alejandro Sanchez](https://twitter.com/alesanchezr) and many other contributors. Learn more about [4Geeks Academy BootCamp programs](https://4geeksacademy.com/us/programs) here.
-
-Other templates and resources like this can be found on the school's GitHub page.
+K-Means identificó seis grupos de viviendas a partir de sus características y Random Forest aprendió a reproducir esas agrupaciones con una exactitud del **99,54 %** sobre los datos de prueba.
